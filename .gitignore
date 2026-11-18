@@ -45,6 +45,9 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# generated coverage
+coverage/
+
 # temp directory
 .temp
 .tmp
