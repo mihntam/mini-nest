@@ -23,6 +23,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "migration:create": "PGLITE_DATA_DIR=memory:// mikro-orm migration:create",
+    "migration:up": "mikro-orm migration:up",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -31,6 +33,10 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
+    "@mikro-orm/core": "7.2.11",
+    "@mikro-orm/migrations": "7.2.11",
+    "@mikro-orm/nestjs": "7.1.0",
+    "@mikro-orm/pglite": "7.2.11",
     "@nestjs/common": "^12.6.0",
     "@nestjs/core": "^12.6.0",
     "@nestjs/platform-node": "^12.6.0",
@@ -38,6 +44,7 @@
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
+    "@mikro-orm/cli": "7.2.11",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.16",
@@ -51,6 +58,7 @@
     "prettier": "^3.10.1",
     "source-map-support": "^0.5.21",
     "supertest": "^7.3.2",
+    "tsx": "4.23.15",
     "typescript": "^6.0.2",
     "vite": "^8.3.8",
     "vitest": "^4.1.2"

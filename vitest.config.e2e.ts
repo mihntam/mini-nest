@@ -10,5 +10,7 @@ export default defineConfig({
         root: "./",
         include: ["test/**/*.e2e-spec.ts"],
         passWithNoTests: true,
+        // Every e2e file gets a throwaway in-memory PGlite database.
+        env: { PGLITE_DATA_DIR: "memory://" },
     },
 });
