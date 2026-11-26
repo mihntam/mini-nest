@@ -24,7 +24,7 @@ NestJS 12 modular monolith on the Node platform adapter, MikroORM 7 on PGlite. R
 ```
 src/
   app.module.ts          imports contexts + shared infra only; no business providers
-  mikro-orm.config.ts    one config per module + appOrmConfig()
+  mikro-orm.config.ts    one config per module (moduleOrmConfigs) + appOrmConfig()
   shared/kernel/         framework-free base entity
   shared/persistence/    BaseEntitySchema (softDelete filter)
   modules/<module>/
@@ -36,7 +36,7 @@ src/
 ```
 
 - **Boundaries** (`pnpm lint`, `src/` only): another module only via `contracts/` or `*.module`; no slice imports a sibling slice; `domain/` and `shared/kernel/` import no `@nestjs/*` or `@mikro-orm/*`; no import cycles; no self-import through the alias. `test/**` is exempt.
-- **New module**: copy the three `src/modules/users/...` override blocks in `.oxlintrc.json` (self-import check), keep the cross-module pattern last in each list, and add a `moduleConfig()` entry to `mikro-orm.config.ts` plus its entities to `appOrmConfig()`.
+- **New module**: copy the three `src/modules/users/...` override blocks in `.oxlintrc.json` (self-import check), keep the cross-module pattern last in each list, and add a `moduleConfig()` entry to `moduleOrmConfigs` in `mikro-orm.config.ts` (`appOrmConfig()` takes every module's entities from that list).
 - **Imports**: across modules, `#modules/<module>/...` with no extension; within a module, relative with `.js`. ESM throughout (`module: nodenext`).
 - **Slices** inject `EntityManager` and call `flush()` once. Validate with Zod via `@Body({ schema })` / `@Query({ schema })` (global `StandardSchemaValidationPipe`). Name the Zod value `<useCase><Kind>Schema` and its `z.output` type `<UseCase><Kind>` (e.g. `provisionUserRequestSchema` / `ProvisionUserRequest`, `listUsersQuerySchema` / `ListUsersQuery`).
 - **Constraint names**, written by hand in each schema: `uq_` / `idx_` / `fk_` / `ck_` + `<table>_<cols>` (e.g. `uq_users_email`). PKs keep the default `<table>_pkey`.

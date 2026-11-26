@@ -39,9 +39,11 @@ export const moduleOrmConfigs = [usersOrmConfig];
 
 /** The app's config: every module's entities, read from the environment at boot. No migrations. */
 export function appOrmConfig(): Options {
+    // Each module config repeats `BaseEntitySchema`; the Set keeps one copy.
+    const entities = new Set(moduleOrmConfigs.flatMap((config) => config.entities ?? []));
     return defineConfig({
         dbName: dataDir(),
-        entities: [BaseEntitySchema, ...usersEntities],
+        entities: [...entities],
     });
 }
 
