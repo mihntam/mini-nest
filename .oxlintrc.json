@@ -1,20 +1,145 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "rules": {
-    "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error",
-    "sort-imports": "allow",
-    "eslint/prefer-const": "warn",
-    "no-unused-vars": [
-      "warn",
-      {
-        "argsIgnorePattern": "^_",
-        "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
-      }
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    // Setting `plugins` replaces the default set, so it lists the defaults plus `import`.
+    "plugins": ["typescript", "unicorn", "oxc", "import"],
+    "rules": {
+        "typescript/no-explicit-any": "off",
+        "typescript/no-floating-promises": "error",
+        "sort-imports": "allow",
+        "eslint/prefer-const": "warn",
+        "no-unused-vars": [
+            "warn",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_",
+                "caughtErrorsIgnorePattern": "^_"
+            }
+        ],
+        "import/no-cycle": "error",
+        // Module and slice boundaries (ADR 0001).
+        // When several overrides match a file, the last one's `no-restricted-imports` options
+        // replace all earlier ones (base included, and `typescript/no-restricted-imports` is the
+        // same rule). So every override below repeats the cross-module pattern.
+        "no-restricted-imports": [
+            "error",
+            {
+                "patterns": [
+                    {
+                        "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                        "message": "Reach another module only through its contracts/ or its *.module file."
+                    }
+                ]
+            }
+        ]
+    },
+    "overrides": [
+        // Generic layer rules: apply to every module, including ones without a block below yet.
+        {
+            "files": ["src/modules/*/features/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            { "regex": "^\\.\\./[^./]", "message": "Slices never import a sibling slice." },
+                            {
+                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "message": "Reach another module only through its contracts/ or its *.module file."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["src/modules/*/domain/**", "src/shared/kernel/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "group": ["@nestjs/*", "@mikro-orm/*"],
+                                "message": "Domain and shared kernel code stay framework-free."
+                            },
+                            {
+                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "message": "Reach another module only through its contracts/ or its *.module file."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        // Per module: the generic rules plus a ban on importing yourself through the alias.
+        // Copy these three blocks for each new module. Keep the cross-module pattern last:
+        // a match on one of its `!` negations allows the import and stops later patterns.
+        {
+            "files": ["src/modules/users/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
+                            {
+                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "message": "Reach another module only through its contracts/ or its *.module file."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["src/modules/users/features/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
+                            { "regex": "^\\.\\./[^./]", "message": "Slices never import a sibling slice." },
+                            {
+                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "message": "Reach another module only through its contracts/ or its *.module file."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "files": ["src/modules/users/domain/**"],
+            "rules": {
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
+                            {
+                                "group": ["@nestjs/*", "@mikro-orm/*"],
+                                "message": "Domain and shared kernel code stay framework-free."
+                            },
+                            {
+                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "message": "Reach another module only through its contracts/ or its *.module file."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        // Tests have white-box access.
+        {
+            "files": ["test/**"],
+            "rules": {
+                "no-restricted-imports": "off",
+                "import/no-cycle": "off"
+            }
+        }
     ],
-  },
-  "env": {
-    "node": true
-  },
+    "env": {
+        "node": true
+    }
 }
