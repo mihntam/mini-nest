@@ -13,3 +13,7 @@
 - [x] Unit glob is `test/**/*.spec.ts` and e2e glob is `test/**/*.e2e-spec.ts`.
 - [x] The hello-world controller, service and e2e test are gone. `AppModule` holds no business providers.
 - [x] `pnpm build`, `pnpm lint` and the type-check pass. The test commands pass, or exit cleanly with no tests.
+
+## Comments
+
+The `#modules/*` targets in package.json `imports` carry the extension on purpose: `source` is `./src/modules/*.ts` and `default` is `./dist/modules/*.js`. Node substitutes `*` verbatim and adds nothing, so with the extension in the target, alias imports are written without one (`#modules/users/contracts/index`). If you drop the extension from the targets, every alias import needs one, and it would have to differ between `source` (`.ts`) and `default` (`.js`).
