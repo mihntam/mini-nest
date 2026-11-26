@@ -8,7 +8,6 @@ import type { ListUsersResponse } from "./list-users.response.js";
 export class ListUsersHandler {
     constructor(private readonly em: EntityManager) {}
 
-    /** Live Users only: the `softDelete` filter drops Deleted Users from items and total. */
     async execute({ limit, offset }: ListUsersQuery): Promise<ListUsersResponse> {
         const [users, total] = await this.em.findAndCount(
             User,

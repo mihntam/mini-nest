@@ -12,7 +12,6 @@ export class ProvisionUserHandler {
     async execute(request: ProvisionUserRequest): Promise<ProvisionUserResponse> {
         const user = new User(request.email, request.displayName);
         try {
-            // The single flush is the transaction. `uq_users_email` guards live emails.
             await this.em.persist(user).flush();
         } catch (error) {
             if (error instanceof UniqueConstraintViolationException) {

@@ -11,6 +11,5 @@ export const UserSchema = new EntitySchema<User, BaseEntity>({
         email: { type: "string" },
         displayName: { type: "string" },
     },
-    // Live Users only, so a Deleted User's email can be provisioned again.
     uniques: [{ name: "uq_users_email", properties: ["email"], where: { deletedAt: null } }],
 });
