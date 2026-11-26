@@ -1,19 +1,19 @@
-import { User } from "#modules/users/domain/user";
 import request from "supertest";
+import { User } from "#modules/users/domain/user";
 import { createTestApp, type TestApp } from "../../support/test-app.js";
 
 describe("POST /users (provision-user)", () => {
-    let t: TestApp;
+    let testApp: TestApp;
 
     beforeAll(async () => {
-        t = await createTestApp();
+        testApp = await createTestApp();
     });
 
     afterAll(async () => {
-        await t.close();
+        await testApp.close();
     });
 
-    const provision = (body: object) => request(t.app.getHttpServer()).post("/users").send(body);
+    const provision = (body: object) => request(testApp.app.getHttpServer()).post("/users").send(body);
 
     it("provisions a User and returns 201 with its id", async () => {
         const res = await provision({ email: "ann@x.com", displayName: "Ann" });
@@ -25,8 +25,9 @@ describe("POST /users (provision-user)", () => {
     it("stores the email lower-cased", async () => {
         const res = await provision({ email: "Bea@Example.COM", displayName: "Bea" });
 
-        const user = await t.em.fork().findOneOrFail(User, { id: res.body.id });
-        expect(user.email).toBe("bea@example.com");
+        const list = await request(testApp.app.getHttpServer()).get("/users?limit=100").expect(200);
+        const listed = list.body.items.find((u: { id: string }) => u.id === res.body.id);
+        expect(listed?.email).toBe("bea@example.com");
     });
 
     it.each([
@@ -54,7 +55,7 @@ describe("POST /users (provision-user)", () => {
     });
 
     it("provisions an email that only a Deleted User had", async () => {
-        const em = t.em.fork();
+        const em = testApp.em.fork();
         const gone = new User("gone@x.com", "Gone");
         gone.deletedAt = new Date();
         await em.persist(gone).flush();
