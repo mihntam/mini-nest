@@ -6,23 +6,42 @@ This file provides guidance to agents when working with code in this repository.
 
 Package manager is pnpm.
 
-- `pnpm start:dev` — run with watch (`PORT` env, default 3000)
-- `pnpm build` — `nest build` via `tsconfig.build.json` (rootDir `src`, outputs `dist/`, excludes tests)
-- `pnpm lint` — oxlint with type-aware rules (`oxlint-tsgolint`); `no-floating-promises` is an error
+- `pnpm start:dev` — run with watch (`PORT` env, default 3000; `PGLITE_DATA_DIR` env, default `.data/pglite`)
+- `pnpm build` — `nest build` via `tsconfig.build.json` (rootDir `src`, outputs `dist/`); `pnpm start:prod` runs `dist/main`
+- `pnpm tsc --noEmit` — type-check `src/` and `test/` under the strict profile
+- `pnpm lint` — oxlint with type-aware rules; enforces the boundaries below; `no-floating-promises` is an error
 - `pnpm format` — Prettier: 4-space indent, double quotes, trailing commas, width 120
-- `pnpm test` — unit tests, `src/**/*.spec.ts`
-- `pnpm test:e2e` — e2e tests, `test/**/*.e2e-spec.ts` (separate `vitest.config.e2e.ts`)
-- Single test: `pnpm vitest run src/path/to/file.spec.ts -t "test name"` (e2e: add `--config ./vitest.config.e2e.ts`)
+- `pnpm test` — unit tests, `test/**/*.spec.ts` (none yet)
+- `pnpm test:e2e` — e2e tests, `test/**/*.e2e-spec.ts` (`vitest.config.e2e.ts`)
+- Single test: `pnpm vitest run test/path/to/file.e2e-spec.ts -t "test name" --config ./vitest.config.e2e.ts`
+- `pnpm migration:create --context <module> -n <module>_<label>` — diff one module's schemas into a new migration (runs on `memory://`)
+- `pnpm migration:up --context <module>` — apply one module's migrations to `PGLITE_DATA_DIR`
 
 ## Architecture
 
-Fresh NestJS 12 starter: `AppModule` wires `AppController` and `AppService`. `src/main.ts` boots with `NestFactory.create` on the Express platform, using top-level `await`.
+NestJS 12 modular monolith on the Node platform adapter, MikroORM 7 on PGlite. Read ADR 0001 (layout, boundaries), ADR 0002 (migrations) and `GLOSSARY.md` (domain words for names) before adding code.
 
-- ESM throughout (`"type": "module"`, `module: nodenext`): relative imports need the `.js` extension, including in tests.
-- Vitest runs with `globals: true` (`describe`/`it`/`vi` need no import) and `tsconfigPaths`, so path aliases from `nest g library` resolve in tests.
-- Decorator DI relies on `emitDecoratorMetadata` + `experimentalDecorators` in `tsconfig.json`.
-- E2E tests build the real `AppModule` with `Test.createTestingModule` and hit it with supertest.
+```
+src/
+  app.module.ts          imports contexts + shared infra only; no business providers
+  mikro-orm.config.ts    one config per module + appOrmConfig()
+  shared/kernel/         framework-free base entity
+  shared/persistence/    BaseEntitySchema (softDelete filter)
+  modules/<module>/
+    <module>.module.ts   composition root of the context
+    contracts/           the only surface other modules may import
+    domain/              framework-free entities
+    persistence/         EntitySchemas, index.ts (entity list), migrations/
+    features/<use-case>/ one slice: controller, request/query, handler, response
+```
 
+- **Boundaries** (`pnpm lint`, `src/` only): another module only via `contracts/` or `*.module`; no slice imports a sibling slice; `domain/` and `shared/kernel/` import no `@nestjs/*` or `@mikro-orm/*`; no import cycles; no self-import through the alias. `test/**` is exempt.
+- **New module**: copy the three `src/modules/users/...` override blocks in `.oxlintrc.json` (self-import check), keep the cross-module pattern last in each list, and add a `moduleConfig()` entry to `mikro-orm.config.ts` plus its entities to `appOrmConfig()`.
+- **Imports**: across modules, `#modules/<module>/...` with no extension; within a module, relative with `.js`. ESM throughout (`module: nodenext`).
+- **Slices** inject `EntityManager` and call `flush()` once. Validate with Zod via `@Body({ schema })` / `@Query({ schema })` (global `StandardSchemaValidationPipe`).
+- **Constraint names**, written by hand in each schema: `uq_` / `idx_` / `fk_` / `ck_` + `<table>_<cols>` (e.g. `uq_users_email`). PKs keep the default `<table>_pkey`.
+- **Migrations**: manual, per module, never at boot. Change a schema, run `migration:create`, commit the migration and `.snapshot-<module>.json`, then `migration:up`. The CLI loads the TS config through `tsx`.
+- **Tests**: e2e only, under `test/modules/<module>/`. `createTestApp()` (`test/support/test-app.ts`) boots the real `AppModule` on a fresh `memory://` PGlite with every module's real migrations; drive it with supertest and assert HTTP behaviour. Each module keeps a migrations drift test (`migrations.e2e-spec.ts`). Vitest `globals: true`.
 
 ## Agent skills
 
