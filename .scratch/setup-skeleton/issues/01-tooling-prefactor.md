@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] tsconfig enables `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature` and `verbatimModuleSyntax`. It drops `strictPropertyInitialization: false` and does not enable `erasableSyntaxOnly`.
-- [ ] `engines.node` is `>= 24.16`.
-- [ ] package.json `imports` declares `#modules/*`, with the `source` condition pointing at the source modules folder and `default` at the built one. tsconfig sets `customConditions: ["source"]`. Both Vitest configs add `source` ahead of the default server resolve conditions.
-- [ ] An alias import (no extension) resolves under `tsc --noEmit`, `pnpm build` + `node dist/main.js`, `pnpm start:dev`, Vitest and oxlint. Prove it with a throwaway module, then delete it.
-- [ ] Unit glob is `test/**/*.spec.ts` and e2e glob is `test/**/*.e2e-spec.ts`.
-- [ ] The hello-world controller, service and e2e test are gone. `AppModule` holds no business providers.
-- [ ] `pnpm build`, `pnpm lint` and the type-check pass. The test commands pass, or exit cleanly with no tests.
+- [x] tsconfig enables `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature` and `verbatimModuleSyntax`. It drops `strictPropertyInitialization: false` and does not enable `erasableSyntaxOnly`.
+- [x] `engines.node` is `>= 24.16`.
+- [x] package.json `imports` declares `#modules/*`, with the `source` condition pointing at the source modules folder and `default` at the built one. tsconfig sets `customConditions: ["source"]`. Both Vitest configs add `source` ahead of the default server resolve conditions.
+- [x] An alias import (no extension) resolves under `tsc --noEmit`, `pnpm build` + `node dist/main.js`, `pnpm start:dev`, Vitest and oxlint. Prove it with a throwaway module, then delete it.
+- [x] Unit glob is `test/**/*.spec.ts` and e2e glob is `test/**/*.e2e-spec.ts`.
+- [x] The hello-world controller, service and e2e test are gone. `AppModule` holds no business providers.
+- [x] `pnpm build`, `pnpm lint` and the type-check pass. The test commands pass, or exit cleanly with no tests.
