@@ -20,6 +20,10 @@
         // When several overrides match a file, the last one's `no-restricted-imports` options
         // replace all earlier ones (base included, and `typescript/no-restricted-imports` is the
         // same rule). So every override below repeats the cross-module pattern.
+        // Relative cross-module imports: `(../)+modules/` is caught everywhere in a module. The
+        // `(../){N}<name>` form depends on the importing file's depth, so it is caught only where the
+        // layout fixes it: slice files (N=3), domain/ and shared/kernel/ files (N=2). Not caught: the
+        // module root (`../<other>/`), contracts/ and persistence/ (`../../<other>/`).
         "no-restricted-imports": [
             "error",
             {
@@ -42,6 +46,8 @@
                     {
                         "patterns": [
                             { "regex": "^\\.\\./[^./]", "message": "Slices never import a sibling slice." },
+                            { "regex": "^(\\.\\./){3}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
+                            { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
                                 "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
@@ -62,6 +68,8 @@
                                 "group": ["@nestjs/*", "@mikro-orm/*"],
                                 "message": "Domain and shared kernel code stay framework-free."
                             },
+                            { "regex": "^(\\.\\./){2}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
+                            { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
                                 "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
@@ -82,6 +90,7 @@
                     {
                         "patterns": [
                             { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
+                            { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
                                 "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
@@ -100,6 +109,8 @@
                         "patterns": [
                             { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
                             { "regex": "^\\.\\./[^./]", "message": "Slices never import a sibling slice." },
+                            { "regex": "^(\\.\\./){3}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
+                            { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
                                 "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
@@ -121,6 +132,8 @@
                                 "group": ["@nestjs/*", "@mikro-orm/*"],
                                 "message": "Domain and shared kernel code stay framework-free."
                             },
+                            { "regex": "^(\\.\\./){2}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
+                            { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
                                 "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
