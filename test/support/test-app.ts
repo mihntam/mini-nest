@@ -4,12 +4,12 @@ import { Test } from "@nestjs/testing";
 import { AppModule } from "../../src/app.module.js";
 import { moduleOrmConfigs } from "../../src/mikro-orm.config.js";
 
-export interface TestApp {
+export type TestApp = {
     app: NestNodeApplication;
     /** Global EntityManager. Call `em.fork()` to seed or read outside a request. */
     em: EntityManager;
     close(): Promise<void>;
-}
+};
 
 /**
  * Boots the real `AppModule` on a fresh in-memory PGlite database (`PGLITE_DATA_DIR=memory://`,

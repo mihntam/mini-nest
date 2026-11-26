@@ -1,3 +1,3 @@
-export interface ProvisionUserResponse {
+export type ProvisionUserResponse = {
     id: string;
-}
+};
