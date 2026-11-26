@@ -1,0 +1,10 @@
+# Modular monolith, vertical slices inside each module
+
+The app is one process split into one Nest module per bounded context, under `src/modules/<context>/`. Inside a module, code is organised by use case (`features/<use-case>/`), not by layer. Each module has a framework-free `domain/` and a `persistence/` folder for its ORM mapping. Other modules may import only its `contracts/` folder or its `*.module` file. Slices never import each other. Slices inject MikroORM's `EntityManager` directly; there is no repository per aggregate. oxlint `no-restricted-imports` enforces these boundaries in `src/` only. Tests have white-box access.
+
+We picked this over layered Clean Architecture per module (`application/`, `infrastructure/`, `presentation/`). Layers spread one use case across four folders and add a repository port for every aggregate, which a small team does not need. The module boundary is the part that is hard to undo, so it is the part we enforce. See `docs/research/modular-clean-architecture.md` and `docs/research/vertical-slice-and-result-pattern.md`.
+
+## Consequences
+
+- An abstract-class port is added only where it earns its keep: cross-module APIs, external systems, or an aggregate whose persistence is complex.
+- An oxlint `overrides` entry replaces the base rule's options instead of merging with them, so every override repeats the cross-module pattern.
