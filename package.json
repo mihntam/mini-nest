@@ -10,9 +10,21 @@
     "node": ">= 24.16"
   },
   "imports": {
-    "#modules/*": {
+    "#modules/*.js": {
       "source": "./src/modules/*.ts",
       "default": "./dist/modules/*.js"
+    },
+    "#modules/*": {
+      "source": "./src/modules/*/index.ts",
+      "default": "./dist/modules/*/index.js"
+    },
+    "#shared/*.js": {
+      "source": "./src/shared/*.ts",
+      "default": "./dist/shared/*.js"
+    },
+    "#shared/*": {
+      "source": "./src/shared/*/index.ts",
+      "default": "./dist/shared/*/index.js"
     }
   },
   "scripts": {

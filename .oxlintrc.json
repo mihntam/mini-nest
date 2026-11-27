@@ -29,7 +29,7 @@
             {
                 "patterns": [
                     {
-                        "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                        "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                         "message": "Reach another module only through its contracts/ or its *.module file."
                     }
                 ]
@@ -49,7 +49,7 @@
                             { "regex": "^(\\.\\./){3}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
                             { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
-                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
                             }
                         ]
@@ -71,7 +71,7 @@
                             { "regex": "^(\\.\\./){2}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
                             { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
-                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
                             }
                         ]
@@ -92,7 +92,7 @@
                             { "regex": "^#modules/users/", "message": "Within a module, use relative imports." },
                             { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
-                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
                             }
                         ]
@@ -112,7 +112,7 @@
                             { "regex": "^(\\.\\./){3}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
                             { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
-                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
                             }
                         ]
@@ -135,7 +135,7 @@
                             { "regex": "^(\\.\\./){2}[^./]", "message": "Reach another module only through its contracts/ or its *.module file." },
                             { "regex": "^(\\.\\./)+modules/", "message": "Reach another module only through its contracts/ or its *.module file." },
                             {
-                                "group": ["#modules/**", "!#modules/*/contracts/**", "!#modules/*/*.module"],
+                                "group": ["#modules/**", "!#modules/*/contracts", "!#modules/*/contracts/**", "!#modules/*/*.module.js"],
                                 "message": "Reach another module only through its contracts/ or its *.module file."
                             }
                         ]
