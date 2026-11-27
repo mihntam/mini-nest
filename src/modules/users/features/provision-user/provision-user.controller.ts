@@ -1,16 +1,22 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { ProvisionUserHandler } from "./provision-user.handler.js";
-import { type ProvisionUserRequest, provisionUserRequestSchema } from "./provision-user.request.js";
-import type { ProvisionUserResponse } from "./provision-user.response.js";
+import { CommandBus } from "@nestjs/cqrs";
+import { ApiCreatedResponse } from "@nestjs/swagger";
+import {
+    ProvisionUserCommand,
+    type ProvisionUserPayload,
+    provisionUserPayloadSchema,
+} from "./provision-user.command.js";
+import { ProvisionUserResponse } from "./provision-user.response.js";
 
 @Controller("users")
 export class ProvisionUserController {
-    constructor(private readonly handler: ProvisionUserHandler) {}
+    constructor(private readonly commandBus: CommandBus) {}
 
     @Post()
+    @ApiCreatedResponse({ type: ProvisionUserResponse })
     provision(
-        @Body({ schema: provisionUserRequestSchema }) body: ProvisionUserRequest,
+        @Body({ schema: provisionUserPayloadSchema }) payload: ProvisionUserPayload,
     ): Promise<ProvisionUserResponse> {
-        return this.handler.execute(body);
+        return this.commandBus.execute(new ProvisionUserCommand(payload));
     }
 }

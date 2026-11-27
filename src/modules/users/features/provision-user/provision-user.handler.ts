@@ -1,16 +1,17 @@
 import { UniqueConstraintViolationException } from "@mikro-orm/core";
 import { EntityManager } from "@mikro-orm/pglite";
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException } from "@nestjs/common";
+import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { User } from "../../domain/user.js";
-import type { ProvisionUserRequest } from "./provision-user.request.js";
-import type { ProvisionUserResponse } from "./provision-user.response.js";
+import { ProvisionUserCommand } from "./provision-user.command.js";
+import { ProvisionUserResponse } from "./provision-user.response.js";
 
-@Injectable()
-export class ProvisionUserHandler {
+@CommandHandler(ProvisionUserCommand)
+export class ProvisionUserHandler implements ICommandHandler<ProvisionUserCommand> {
     constructor(private readonly em: EntityManager) {}
 
-    async execute(request: ProvisionUserRequest): Promise<ProvisionUserResponse> {
-        const user = new User(request.email, request.displayName);
+    async execute({ payload }: ProvisionUserCommand): Promise<ProvisionUserResponse> {
+        const user = new User(payload.email, payload.displayName);
         try {
             await this.em.persist(user).flush();
         } catch (error) {
@@ -19,6 +20,6 @@ export class ProvisionUserHandler {
             }
             throw error;
         }
-        return { id: user.id };
+        return new ProvisionUserResponse({ id: user.id });
     }
 }
