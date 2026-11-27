@@ -10,7 +10,7 @@ The repo is still the NestJS 12 hello-world starter. The research notes in `docs
 
 Replace the starter with a working skeleton that proves the architecture end to end, with one real bounded context: **Users**. An operator can **Provision** a **User** and list Users. **Deleted Users** are hidden from reads, and their email can be provisioned again. Lint rules enforce the module and slice boundaries. Persistence is MikroORM on embedded PGlite, so no database server is needed. Each module owns its own migrations and runs them by hand, one module at a time. Later contexts copy the Users module's shape.
 
-Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions follow ADR 0001 (modular monolith with vertical slices) and ADR 0002 (per-module migrations).
+Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions follow ADR 0001 (modular monolith with vertical slices), ADR 0002 (per-module migrations) and ADR 0003 (CQRS with `@nestjs/cqrs`, Swagger).
 
 ## User Stories
 
@@ -70,6 +70,19 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 **Validation**
 - Nest 12's `StandardSchemaValidationPipe` is bound globally as `APP_PIPE` (so test apps get it too), with Zod 4 schemas passed via `@Body({ schema })` and `@Query({ schema })`. Without the pipe, `schema` is ignored (observed). Use the pipe's default 400 body. No transport-free `validate()` helper.
 
+**CQRS and Swagger** (ADR 0003)
+- Packages: `@nestjs/cqrs` and `@nestjs/swagger`. `CqrsModule.forRoot()` is registered once in `AppModule` as shared infrastructure.
+- Controllers send commands through the `CommandBus` and queries through the `QueryBus`. Handlers are `@CommandHandler` / `@QueryHandler` classes implementing `ICommandHandler` / `IQueryHandler`. Command classes extend `Command<T>` and query classes extend `Query<T>`.
+- One database and one `EntityManager` for both sides. Query handlers only read and never call `persist`/`flush`. A command returns only the id of what it created.
+- A command wraps its validated body as `payload`; a query wraps its validated URL params as `queryParams`. Path params get their own constructor field, validated with `@Param({ schema })`.
+- Slice files: `<use-case>.command.ts` / `.query.ts` / `.response.ts` / `.handler.ts` / `.controller.ts`. Schemas are named `<useCase>PayloadSchema` / `<useCase>QueryParamsSchema`, and their types are `z.output<>` of the schema.
+- Swagger UI at `/swagger`, JSON at `/swagger-json`, built at runtime in `main.ts` only (test apps don't load it); no generated file in the repo.
+- Swagger inputs (body, query, path params) come from the same Zod schemas the endpoints validate with. No second schema.
+- Swagger responses are classes with `@ApiProperty() readonly x!: T` fields and `constructor(props: Self) { Object.assign(this, props) }`. Handlers pass an explicit object literal of the exposed fields, never the entity.
+- Paging: `class Paginated<T> { constructor(readonly total: number, readonly items: T[]) }` with no swagger decorators, in `shared/application/`, beside a shared `paginationQueryParamsSchema` (limit default 20, max 100; offset default 0) that list queries `.extend()`. `@ApiPaginatedResponse(ItemClass)` in `shared/decorators/` uses `ApiExtraModels` plus an inline schema whose `items` points to the item class.
+- DI ports: an `interface` for the type plus a `Symbol` token, injected with `@Inject(TOKEN)`.
+- Not yet: Swagger docs for error responses, and a test of the Swagger document.
+
 **Persistence and migrations** (ADR 0002)
 - Packages: `@mikro-orm/core`, `@mikro-orm/pglite` (the official PGlite driver, which exports `EntityManager`), `@mikro-orm/nestjs`, `@mikro-orm/migrations` and `@mikro-orm/cli`, all 7.2.x except `@mikro-orm/nestjs` 7.1.x. Add `tsx` only if the CLI needs it to load the TypeScript config.
 - App runtime: PGlite with a file data directory (`.data/pglite`, gitignored; PGlite won't create parent folders), overridable by env so tests use `memory://`. The env must be set before `AppModule` is imported.
@@ -112,7 +125,8 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 - Real Postgres, Docker, testcontainers.
 - Delete, deactivate, update or get-by-id User slices.
 - Authentication and authorization; operator identity is not modeled.
-- Transport-free `validate()` helper, mediator or dispatcher, `@nestjs/cqrs`.
+- Transport-free `validate()` helper, a hand-written mediator (CQRS uses `@nestjs/cqrs`, ADR 0003).
+- Separate read and write databases; Swagger docs for error responses; a test of the Swagger document.
 - Custom naming strategy, custom migrator, running migrations at boot.
 - Unit tests, health endpoint, TypeScript 7.
 
