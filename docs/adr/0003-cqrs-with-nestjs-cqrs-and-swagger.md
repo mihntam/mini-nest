@@ -20,5 +20,5 @@ We chose `@nestjs/cqrs` because it is the framework's own bus: handlers are ordi
 - Slice files are `<use-case>.command.ts` or `.query.ts`, `.response.ts`, `.handler.ts` and `.controller.ts`. A command wraps its validated body as `payload`; a query wraps its validated URL params as `queryParams`. Path params get their own constructor field, validated with `@Param({ schema })`. Schemas are named `<useCase>PayloadSchema` / `<useCase>QueryParamsSchema`, typed by `z.output<>`.
 - Response classes use `readonly x!: T` fields and `constructor(props: Self) { Object.assign(this, props) }`. Handlers pass an explicit object literal of the exposed fields, never the entity.
 - Paging uses a swagger-free `Paginated<T>` and a shared `paginationQueryParamsSchema` in `shared/application/`, documented with `@ApiPaginatedResponse(ItemClass)` from `shared/decorators/`.
-- DI ports are an `interface` plus a `Symbol` token, injected with `@Inject(TOKEN)`.
+- DI ports are an `interface` plus a `Symbol` token, injected with `@Inject(TOKEN)`. This amends ADR 0001, whose Consequences call for an abstract-class port.
 - Error responses are not documented in Swagger yet, and no test asserts the Swagger document.

@@ -6,5 +6,5 @@ We picked this over layered Clean Architecture per module (`application/`, `infr
 
 ## Consequences
 
-- An abstract-class port is added only where it earns its keep: cross-module APIs, external systems, or an aggregate whose persistence is complex.
+- An abstract-class port is added only where it earns its keep: cross-module APIs, external systems, or an aggregate whose persistence is complex. (Amended by ADR 0003: a port is an `interface` plus a `Symbol` token, not an abstract class.)
 - An oxlint `overrides` entry replaces the base rule's options instead of merging with them, so every override repeats the cross-module pattern.

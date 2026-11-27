@@ -79,7 +79,7 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 - Swagger UI at `/swagger`, JSON at `/swagger-json`, built at runtime in `main.ts` only (test apps don't load it); no generated file in the repo.
 - Swagger inputs (body, query, path params) come from the same Zod schemas the endpoints validate with. No second schema.
 - Swagger responses are classes with `@ApiProperty() readonly x!: T` fields and `constructor(props: Self) { Object.assign(this, props) }`. Handlers pass an explicit object literal of the exposed fields, never the entity.
-- Paging: `class Paginated<T> { constructor(readonly total: number, readonly items: T[]) }` with no swagger decorators, in `shared/application/`, beside a shared `paginationQueryParamsSchema` (limit default 20, max 100; offset default 0) that list queries `.extend()`. `@ApiPaginatedResponse(ItemClass)` in `shared/decorators/` uses `ApiExtraModels` plus an inline schema whose `items` points to the item class.
+- Paging: `class Paginated<T> { constructor(readonly total: number, readonly items: T[]) }` with no swagger decorators, in `shared/application/`, beside a shared `paginationQueryParamsSchema` (limit default 20, min 1, max 100; offset default 0, min 0) that list queries `.extend()`. `@ApiPaginatedResponse(ItemClass)` in `shared/decorators/` uses `ApiExtraModels` plus an inline schema whose `items` points to the item class.
 - DI ports: an `interface` for the type plus a `Symbol` token, injected with `@Inject(TOKEN)`.
 - Not yet: Swagger docs for error responses, and a test of the Swagger document.
 
