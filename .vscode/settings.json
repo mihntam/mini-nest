@@ -1,6 +1,11 @@
 {
-	"cSpell.words": [
-		"Mikro",
-		"Pglite"
-	]
+  "cSpell.words": [
+    "Mikro",
+    "Pglite"
+  ],
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.formatOnSave": true
+  },
+  "typescript.format.semicolons": "insert"
 }

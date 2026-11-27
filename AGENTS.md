@@ -10,7 +10,8 @@ Package manager is pnpm.
 - `pnpm build` — `nest build` via `tsconfig.build.json` (rootDir `src`, outputs `dist/`); `pnpm start:prod` runs `dist/main`
 - `pnpm tsc --noEmit` — type-check `src/` and `test/` under the strict profile
 - `pnpm lint` — oxlint with type-aware rules; enforces the boundaries below; `no-floating-promises` is an error
-- `pnpm format` — Prettier: 4-space indent, double quotes, trailing commas, width 120
+- `pnpm format` — TypeScript's own formatter (`scripts/format.ts`) on `src/`, `test/`, `scripts/` and root `*.ts`, skipping `**/migrations/**`; indent, line endings, final newline and trailing whitespace come from `.editorconfig`, semicolons are inserted. It does not wrap lines or enforce quotes or trailing commas
+- `pnpm format:check` — gate: exits 1 when a file would be reformatted; lines over `max_line_length` only warn
 - `pnpm test` — unit tests, `test/**/*.spec.ts` (none yet)
 - `pnpm test:e2e` — e2e tests, `test/**/*.e2e-spec.ts` (`vitest.config.e2e.ts`)
 - Single test: `pnpm vitest run test/path/to/file.e2e-spec.ts -t "test name" --config ./vitest.config.e2e.ts`
