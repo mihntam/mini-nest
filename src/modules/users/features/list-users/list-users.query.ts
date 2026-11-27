@@ -1,8 +1,15 @@
-import { z } from "zod";
+import { Query } from "@nestjs/cqrs";
+import type { z } from "zod";
+import type { Paginated } from "../../../../shared/application/paginated.js";
+import { paginationQueryParamsSchema } from "../../../../shared/application/pagination-query-params.schema.js";
+import type { ListUsersItem } from "./list-users.response.js";
 
-export const listUsersQuerySchema = z.object({
-    limit: z.coerce.number().int().min(1).max(100).default(20),
-    offset: z.coerce.number().int().min(0).default(0),
-});
+export const listUsersQueryParamsSchema = paginationQueryParamsSchema.extend({});
 
-export type ListUsersQuery = z.output<typeof listUsersQuerySchema>;
+export type ListUsersQueryParams = z.output<typeof listUsersQueryParamsSchema>;
+
+export class ListUsersQuery extends Query<Paginated<ListUsersItem>> {
+    constructor(readonly queryParams: ListUsersQueryParams) {
+        super();
+    }
+}

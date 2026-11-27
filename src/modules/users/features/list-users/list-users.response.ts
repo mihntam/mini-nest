@@ -1,11 +1,19 @@
-export type ListUsersItem = {
-    id: string;
-    email: string;
-    displayName: string;
-    createdAt: Date;
-};
+import { ApiProperty } from "@nestjs/swagger";
 
-export type ListUsersResponse = {
-    items: ListUsersItem[];
-    total: number;
-};
+export class ListUsersItem {
+    @ApiProperty({ format: "uuid" })
+    readonly id!: string;
+
+    @ApiProperty({ format: "email" })
+    readonly email!: string;
+
+    @ApiProperty()
+    readonly displayName!: string;
+
+    @ApiProperty({ type: Date })
+    readonly createdAt!: Date;
+
+    constructor(props: ListUsersItem) {
+        Object.assign(this, props);
+    }
+}
