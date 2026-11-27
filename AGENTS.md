@@ -19,27 +19,37 @@ Package manager is pnpm.
 
 ## Architecture
 
-NestJS 12 modular monolith on the Node platform adapter, MikroORM 7 on PGlite. Read ADR 0001 (layout, boundaries), ADR 0002 (migrations) and `GLOSSARY.md` (domain words for names) before adding code.
+NestJS 12 modular monolith on the Node platform adapter, MikroORM 7 on PGlite. Read ADR 0001 (layout, boundaries), ADR 0002 (migrations), ADR 0003 (CQRS, Swagger) and `GLOSSARY.md` (domain words for names) before adding code.
 
 ```
 src/
-  app.module.ts          imports contexts + shared infra only; no business providers
+  main.ts                bootstrap; serves Swagger at /swagger (JSON /swagger-json), built at runtime
+  app.module.ts          imports contexts + shared infra (MikroORM, CqrsModule) only; no business providers
   mikro-orm.config.ts    one config per module (moduleOrmConfigs) + appOrmConfig()
   shared/kernel/         framework-free base entity
   shared/persistence/    BaseEntitySchema (softDelete filter)
+  shared/application/    Paginated<T>, paginationQueryParamsSchema (swagger-free)
+  shared/decorators/     @ApiPaginatedResponse(ItemClass)
   modules/<module>/
     <module>.module.ts   composition root of the context
     contracts/           the only surface other modules may import
     domain/              framework-free entities
     persistence/         EntitySchemas, index.ts (entity list), migrations/
-    features/<use-case>/ one slice: controller, request/query, handler, response
+    features/<use-case>/ one slice: <use-case>.command.ts or .query.ts, .response.ts, .handler.ts, .controller.ts
 ```
 
 - **Boundaries** (`pnpm lint`, `src/` only): another module only via `contracts/` or `*.module`; no slice imports a sibling slice; `domain/` and `shared/kernel/` import no `@nestjs/*` or `@mikro-orm/*`; no import cycles; no self-import through the alias. `test/**` is exempt. Relative cross-module imports are caught in slices, `domain/` and `shared/kernel/`, and anywhere via `../modules/`; **not** caught from the module root (`../<other>/...`), `contracts/` or `persistence/` (`../../<other>/...`), because a regex cannot see the importing file's depth. Review those by hand.
 - **New module**: copy the three `src/modules/users/...` override blocks in `.oxlintrc.json` (self-import check), keep the cross-module pattern last in each list, and add a `moduleConfig()` entry to `moduleOrmConfigs` in `mikro-orm.config.ts` (`appOrmConfig()` takes every module's entities from that list).
-- **Imports**: across modules, `#modules/<module>/...` with no extension; within a module, relative with `.js`. ESM throughout (`module: nodenext`).
-- **Slices** inject `EntityManager` and call `flush()` once. Validate with Zod via `@Body({ schema })` / `@Query({ schema })` (global `StandardSchemaValidationPipe`). Name the Zod value `<useCase><Kind>Schema` and its `z.output` type `<UseCase><Kind>` (e.g. `provisionUserRequestSchema` / `ProvisionUserRequest`, `listUsersQuerySchema` / `ListUsersQuery`).
-- **`interface` vs `type`**: `interface` only for DI contracts or shapes a class `implements`. DTOs, response shapes and other data shapes use `type` (e.g. `export type ListUsersResponse = { ... }`).
+- **Imports**: across modules, `#modules/<module>/...` with no extension; within a module, relative with `.js`. `src/shared/...` has no alias: import it relatively (`../../../../shared/application/paginated.js`). ESM throughout (`module: nodenext`).
+- **Slices** (CQRS, ADR 0003): the controller injects `CommandBus` / `QueryBus` and returns `bus.execute(new XCommand(...))`; it holds no logic. The handler is a `@CommandHandler(X)` / `@QueryHandler(X)` implementing `ICommandHandler<X>` / `IQueryHandler<X>`, injects `EntityManager`, and is listed in the module's `providers`.
+  - **Commands** extend `Command<Response>` and wrap the validated body as `readonly payload`. The handler calls `flush()` once and returns only the created id (e.g. `ProvisionUserResponse { id }`); callers read state back through a query.
+  - **Queries** extend `Query<Response>` and wrap validated URL params as `readonly queryParams`. The handler only reads: no `persist`, no `flush`. List queries `.extend()` `paginationQueryParamsSchema` and return `new Paginated(total, items)`.
+  - **Path params** get their own constructor field beside `payload` / `queryParams`, validated with `@Param({ schema })`.
+  - **Validation**: Zod via `@Body({ schema })` / `@Query({ schema })` / `@Param({ schema })` (global `StandardSchemaValidationPipe`). Name schemas `<useCase>PayloadSchema` / `<useCase>QueryParamsSchema` and their `z.output` types `<UseCase>Payload` / `<UseCase>QueryParams` (e.g. `provisionUserPayloadSchema` / `ProvisionUserPayload`).
+- **Responses** are classes, because Swagger needs runtime metadata: `@ApiProperty() readonly x!: T` fields and `constructor(props: Self) { Object.assign(this, props); }`. Build them from an explicit object literal of the exposed fields (`new ListUsersItem({ id, email, displayName, createdAt })`); pass the entity's fields, never the entity itself.
+- **Swagger** documents inputs from the same Zod schemas that validate them, and responses from the response classes: `@ApiCreatedResponse({ type: X })`, or `@ApiPaginatedResponse(ItemClass)` for a `Paginated<ItemClass>`. Error responses are not documented yet.
+- **DI ports**: an `interface` for the type plus a `Symbol` token, injected with `@Inject(TOKEN)`. No port exists yet.
+- **`interface` vs `type`**: `interface` only for DI ports or shapes a class `implements`. Response shapes are classes (above); other data shapes use `type` (e.g. `export type PaginationQueryParams = z.output<...>`).
 - **Design**: follow OOP and SOLID: one responsibility per class, depend on abstractions at module seams, small focused interfaces, extend through new classes rather than editing stable ones.
 - **No comments**: write no comments in source or test code that explain what code does or why. Make the code readable through names, small functions and types instead. Config files (`.oxlintrc.json`, `vitest.config*.ts`, `mikro-orm.config.ts`) may keep explanatory comments.
 - **Constraint names**, written by hand in each schema: `uq_` / `idx_` / `fk_` / `ck_` + `<table>_<cols>` (e.g. `uq_users_email`). PKs keep the default `<table>_pkey`.
