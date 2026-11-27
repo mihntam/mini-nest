@@ -24,7 +24,7 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 8. As an operator, I want the list paginated with `limit` (default 20, max 100) and `offset` (default 0), so that large lists stay fast.
 9. As an operator, I want the list response to include `total`, so that I can page through results.
 10. As an operator, I want a 400 when `limit` or `offset` is invalid (non-numeric, negative, limit over 100), so that bad paging is rejected instead of silently clamped.
-11. As an operator, I want Deleted Users left out of the list and the total, so that I see only live accounts.
+11. As an operator, I want Deleted Users left out of the list and the total by default (see story 32), so that I see only live accounts.
 12. As a developer, I want each bounded context in its own module folder with a fixed internal layout (contracts, domain, persistence, features), so that I always know where code goes.
 13. As a developer, I want each use case in its own slice folder, holding its controller, handler, request schema and response shape, so that one change touches one folder.
 14. As a developer, I want lint to fail when a module imports another module's internals instead of its contracts or module file, so that boundaries can't erode.
@@ -35,7 +35,7 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 19. As a developer, I want a `#modules/...` import alias that works in type-check, build, watch, tests and lint, so that cross-module imports read cleanly.
 20. As a developer, I want a shared base entity providing id (UUID v7), createdAt, updatedAt and deletedAt, so that every entity gets the same identity and audit fields.
 21. As a developer, I want ids generated in the domain, so that an entity has its id before it is persisted.
-22. As a developer, I want soft-delete filtering applied automatically to every entity, with a readable `withDeleted` switch to include Deleted rows, so that no query leaks deleted data by accident.
+22. As a developer, I want soft-delete filtering applied automatically to every entity, switched off per query with `filters: { softDelete: false }` to include Deleted rows, so that no query leaks deleted data by accident.
 23. As a developer, I want request validation declared per slice with a Zod schema and enforced globally, so that handlers only ever receive valid input.
 24. As a developer, I want to generate a migration for one module only, so that a migration never mixes changes from several modules.
 25. As a developer, I want each module's migration history tracked separately, so that modules never collide on migration order or names.
@@ -45,26 +45,27 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 29. As a developer, I want the strict TypeScript profile from the research, so that whole classes of bugs are compile errors.
 30. As a developer, I want constraint names to follow `uq_` / `idx_` / `fk_` / `ck_` + `<table>_<cols>`, so that the schema is predictable. This is a coding convention, not generated code.
 31. As an AI agent, I want AGENTS.md to describe the layout, boundaries, import style, naming convention and migration workflow, so that generated code follows them.
+32. As an operator, I want `withDeleted=true` on the User list to include Deleted Users in items and total, so that I can audit removed accounts.
 
 ## Implementation Decisions
 
 **Architecture** (ADR 0001)
 - One Nest module per bounded context under the modules folder. Inside a module: `contracts/` (its only public surface), `domain/` (framework-free), `persistence/` (EntitySchema mappings plus an index that exports the module's entity list, plus `migrations/`), and `features/<use-case>/`.
 - The module file is the context's composition root. `AppModule` only imports contexts and shared infrastructure, and holds no business providers.
-- Slices inject MikroORM's `EntityManager` directly. No repository per aggregate. The handler makes its changes and calls `flush()` once; that flush is the transaction.
+- Slices inject MikroORM's `EntityManager`, its generic `EntityRepository<T>` (registered with `MikroOrmModule.forFeature`), or both. No hand-written repository per aggregate. A command handler makes its changes and calls `flush()` once through the `EntityManager`; that flush is the transaction.
 - The Result pattern and the ProblemDetails filter are **deferred**. For now, expected failures throw Nest's built-in HTTP exceptions (`ConflictException`). A unique-constraint violation raised by `flush()` maps to 409.
 - Remove the hello-world `AppController`, `AppService` and their e2e test.
 
 **Shared**
 - A `shared/kernel` folder holds framework-free domain building blocks: an abstract base entity with `id` (`crypto.randomUUIDv7()`, assigned at construction), `createdAt`, `updatedAt` and `deletedAt` (nullable).
 - A `shared/persistence` folder holds an abstract base `EntitySchema`, which child schemas `extends`. The child's table includes the base columns and no base table is created. The base schema must be registered in the ORM's entity list.
-- The base schema defines a filter named `softDelete`, on by default, with condition `deletedAt: null`. The definition must include `name`, which the type requires. Child schemas inherit it (verified in a prototype). A shared `withDeleted` options constant (`{ filters: { softDelete: false } }`) is the readable switch at call sites.
+- The base schema defines a filter named `softDelete`, on by default, with condition `deletedAt: null`. The definition must include `name`, which the type requires. Child schemas inherit it (verified in a prototype). A call site that needs Deleted rows switches it off inline with `filters: { softDelete: false }`; there is no shared options constant.
 
 **Users context**
 - User: `email` (unique among live Users, lower-cased by the domain) and `displayName`, plus the base fields.
 - Unique constraint: named `uq_users_email`, partial, live rows only (`where: { deletedAt: null }`, supported by MikroORM 7.2 `uniques`; verified in a prototype).
 - Slice `provision-user`: `POST /users`, body `{ email, displayName }`, returns 201 `{ id }`, 400 on schema failure, 409 on a duplicate live email.
-- Slice `list-users`: `GET /users?limit&offset`, returns `{ items: [{ id, email, displayName, createdAt }], total }`, ordered by `createdAt` descending, Deleted Users excluded.
+- Slice `list-users`: `GET /users?limit&offset&withDeleted`, returns `{ items: [{ id, email, displayName, createdAt }], total }`, ordered by `createdAt` descending then `id` descending. Deleted Users are excluded unless `withDeleted=true`; `withDeleted` is parsed with `z.stringbool()`, defaults to `false`, and an unrecognised value returns 400.
 - `contracts/` exists but exports nothing yet.
 
 **Validation**
@@ -111,7 +112,7 @@ Vocabulary follows `GLOSSARY.md` (User, Provision, Deleted User). Decisions foll
 - A good test drives the system from outside and asserts observable behavior: HTTP status, response body, what a later request sees. Never assert on handler internals, ORM calls or SQL.
 - **Seam 1 (main): HTTP against the real `AppModule`** via `Test.createTestingModule` + supertest on the NodeAdapter (prior art: the existing starter e2e test, which this replaces). Each test file gets a fresh `memory://` PGlite database built by running the real Users migrations.
   - provision-user: 201 with an id; the email is stored lower-cased (seen via the list); 400 for each malformed-body case; 409 on a duplicate live email; 201 when re-provisioning a Deleted User's email.
-  - list-users: newest-first order; `limit`/`offset` paging and `total`; defaults; 400 on an invalid query; Deleted User excluded from items and total.
+  - list-users: newest-first order; `limit`/`offset` paging and `total`; defaults; 400 on an invalid query (including `withDeleted=maybe`); Deleted User excluded from items and total by default and with `withDeleted=false`, included in both with `withDeleted=true`.
   - Deleted Users are seeded in test setup by setting `deletedAt` through the `EntityManager`, because there is no delete endpoint.
 - **Seam 2: migrations.** On `memory://`, run the Users context's migrations up, then assert that the schema-update SQL for that context is empty. This catches entity/migration drift.
 - No unit tests for now (preference for e2e). If any appear later, they go beside the e2e files under `test/modules/<context>/`.

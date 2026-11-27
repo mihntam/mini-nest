@@ -14,5 +14,3 @@ export const BaseEntitySchema = new EntitySchema<BaseEntity>({
         softDelete: { name: "softDelete", cond: { deletedAt: null }, default: true },
     },
 });
-
-export const withDeleted = { filters: { softDelete: false } } as const;

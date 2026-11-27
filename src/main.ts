@@ -12,13 +12,7 @@ async function bootstrap() {
         .setVersion("0.0.1")
         .build();
 
-    SwaggerModule.setup(
-        "/swagger",
-        app,
-        () => SwaggerModule.createDocument(app, config),
-        {
-            jsonDocumentUrl: "/swagger/json",
-        });
+    SwaggerModule.setup("/swagger", app, () => SwaggerModule.createDocument(app, config));
 
     await app.listen(process.env["PORT"] ?? 3000);
 

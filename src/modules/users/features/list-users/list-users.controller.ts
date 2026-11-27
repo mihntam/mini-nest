@@ -6,7 +6,7 @@ import {
     type ListUsersQueryParams,
     listUsersQueryParamsSchema
 } from "./list-users.query.js";
-import { UsersItem } from "./list-users.response.js";
+import { UserItem } from "./list-users.response.js";
 import { ApiPaginatedResponse } from "#shared/decorators";
 import type { Paginated } from "#shared/application";
 
@@ -15,10 +15,10 @@ export class ListUsersController {
     constructor(private readonly queryBus: QueryBus) { }
 
     @Get()
-    @ApiPaginatedResponse(UsersItem)
+    @ApiPaginatedResponse(UserItem)
     public list(
         @Query({ schema: listUsersQueryParamsSchema }) queryParams: ListUsersQueryParams,
-    ): Promise<Paginated<UsersItem>> {
+    ): Promise<Paginated<UserItem>> {
         return this.queryBus.execute(new ListUsersQuery(queryParams));
     }
 }
