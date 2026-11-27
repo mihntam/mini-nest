@@ -2,8 +2,8 @@ import type { EntityRepository } from "@mikro-orm/core";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
-import { User } from "#modules/users/domain";
 import { Paginated } from "#shared/application";
+import { User } from "../../domain/user.js";
 import { ListUsersQuery } from "./list-users.query.js";
 import { UsersItem } from "./list-users.response.js";
 
@@ -21,8 +21,8 @@ export class ListUsersHandler implements IQueryHandler<ListUsersQuery> {
         const [users, total] = await this.userRepository.findAndCount({
 
         }, {
-            filters: { softDelete: withDeleted },
-            orderBy: { createdAt: "DESC" },
+            filters: { softDelete: !withDeleted },
+            orderBy: { createdAt: "DESC", id: "DESC" },
             offset,
             limit,
         });

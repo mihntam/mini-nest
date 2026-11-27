@@ -73,7 +73,21 @@ describe("GET /users", () => {
         expect(res.body.items).toHaveLength(res.body.total);
     });
 
-    it.each(["limit=abc", "offset=abc", "limit=-1", "offset=-1", "limit=101", "limit=0", "limit=1.5"])(
+    it("includes Deleted Users with withDeleted=true", async () => {
+        const live = await request(testApp.app.getHttpServer()).get("/users?limit=100").expect(200);
+        const res = await request(testApp.app.getHttpServer()).get("/users?limit=100&withDeleted=true").expect(200);
+
+        expect(res.body.items.map((u: { email: string; }) => u.email)).toContain("gone@x.com");
+        expect(res.body.total).toBe(live.body.total + 1);
+    });
+
+    it("leaves Deleted Users out with withDeleted=false", async () => {
+        const res = await request(testApp.app.getHttpServer()).get("/users?limit=100&withDeleted=false").expect(200);
+
+        expect(res.body.items.map((u: { email: string; }) => u.email)).not.toContain("gone@x.com");
+    });
+
+    it.each(["limit=abc", "offset=abc", "limit=-1", "offset=-1", "limit=101", "limit=0", "limit=1.5", "withDeleted=maybe"])(
         "returns 400 for %s",
         async (query) => {
             await request(testApp.app.getHttpServer()).get(`/users?${query}`).expect(400);

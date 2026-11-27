@@ -5,7 +5,7 @@ import { type Paginated, paginationQueryParamsSchema } from "#shared/application
 import type { UsersItem } from "./list-users.response.js";
 
 export const listUsersQueryParamsSchema = paginationQueryParamsSchema.extend({
-    withDeleted: z.coerce.boolean().optional().default(false),
+    withDeleted: z.stringbool().default(false),
 });
 
 export type ListUsersQueryParams = z.output<typeof listUsersQueryParamsSchema>;

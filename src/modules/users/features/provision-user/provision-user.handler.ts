@@ -3,7 +3,7 @@ import { EntityManager } from "@mikro-orm/pglite";
 import { ConflictException } from "@nestjs/common";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
-import { User } from "#modules/users/domain";
+import { User } from "../../domain/user.js";
 import { ProvisionUserCommand } from "./provision-user.command.js";
 import { ProvisionUserResponse } from "./provision-user.response.js";
 
