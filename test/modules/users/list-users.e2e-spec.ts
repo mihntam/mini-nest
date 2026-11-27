@@ -35,7 +35,7 @@ describe("GET /users", () => {
             .get("/users")
             .expect(200);
 
-        expect(res.body.items.map((u: { email: string }) => u.email)).toEqual(["cy@x.com", "bob@x.com", "ann@x.com"]);
+        expect(res.body.items.map((u: { email: string; }) => u.email)).toEqual(["cy@x.com", "bob@x.com", "ann@x.com"]);
 
         expect(res.body.items[0]).toEqual({
             id: expect.any(String),
@@ -48,7 +48,7 @@ describe("GET /users", () => {
     it("pages with limit and offset, and total counts every live User", async () => {
         const res = await request(testApp.app.getHttpServer()).get("/users?limit=1&offset=1").expect(200);
 
-        expect(res.body.items.map((u: { email: string }) => u.email)).toEqual(["bob@x.com"]);
+        expect(res.body.items.map((u: { email: string; }) => u.email)).toEqual(["bob@x.com"]);
         expect(res.body.total).toBe(3);
     });
 
@@ -69,7 +69,7 @@ describe("GET /users", () => {
     it("leaves Deleted Users out of items and total", async () => {
         const res = await request(testApp.app.getHttpServer()).get("/users?limit=100").expect(200);
 
-        expect(res.body.items.map((u: { email: string }) => u.email)).not.toContain("gone@x.com");
+        expect(res.body.items.map((u: { email: string; }) => u.email)).not.toContain("gone@x.com");
         expect(res.body.items).toHaveLength(res.body.total);
     });
 

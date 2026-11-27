@@ -26,7 +26,7 @@ describe("POST /users (provision-user)", () => {
         const res = await provision({ email: "Bea@Example.COM", displayName: "Bea" });
 
         const list = await request(testApp.app.getHttpServer()).get("/users?limit=100").expect(200);
-        const listed = list.body.items.find((u: { id: string }) => u.id === res.body.id);
+        const listed = list.body.items.find((u: { id: string; }) => u.id === res.body.id);
         expect(listed?.email).toBe("bea@example.com");
     });
 
