@@ -1,5 +1,5 @@
 import request from "supertest";
-import { User } from "#modules/users/domain/user";
+import { User } from "#modules/users/domain/user.js";
 import { createTestApp, type TestApp } from "../../support/test-app.js";
 
 function seedUser(email: string, createdAt: string): User {
@@ -31,9 +31,12 @@ describe("GET /users", () => {
     });
 
     it("lists Users newest first", async () => {
-        const res = await request(testApp.app.getHttpServer()).get("/users").expect(200);
+        const res = await request(testApp.app.getHttpServer())
+            .get("/users")
+            .expect(200);
 
         expect(res.body.items.map((u: { email: string }) => u.email)).toEqual(["cy@x.com", "bob@x.com", "ann@x.com"]);
+
         expect(res.body.items[0]).toEqual({
             id: expect.any(String),
             email: "cy@x.com",

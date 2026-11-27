@@ -1,5 +1,5 @@
 import request from "supertest";
-import { User } from "#modules/users/domain/user";
+import { User } from "#modules/users/domain/user.js";
 import { createTestApp, type TestApp } from "../../support/test-app.js";
 
 describe("POST /users (provision-user)", () => {

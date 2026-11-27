@@ -1,5 +1,6 @@
 import { Command } from "@nestjs/cqrs";
 import { z } from "zod";
+
 import type { ProvisionUserResponse } from "./provision-user.response.js";
 
 export const provisionUserPayloadSchema = z.strictObject({

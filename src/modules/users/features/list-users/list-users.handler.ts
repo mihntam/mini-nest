@@ -1,23 +1,34 @@
-import { EntityManager } from "@mikro-orm/pglite";
+import type { EntityRepository } from "@mikro-orm/core";
+import { InjectRepository } from "@mikro-orm/nestjs";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import { Paginated } from "../../../../shared/application/paginated.js";
-import { User } from "../../domain/user.js";
+
+import { User } from "#modules/users/domain";
+import { Paginated } from "#shared/application";
 import { ListUsersQuery } from "./list-users.query.js";
-import { ListUsersItem } from "./list-users.response.js";
+import { UsersItem } from "./list-users.response.js";
 
 @QueryHandler(ListUsersQuery)
 export class ListUsersHandler implements IQueryHandler<ListUsersQuery> {
-    constructor(private readonly em: EntityManager) {}
+    constructor(
+        @InjectRepository(User)
+        private readonly userRepository: EntityRepository<User>) { }
 
-    async execute({ queryParams: { limit, offset } }: ListUsersQuery): Promise<Paginated<ListUsersItem>> {
-        const [users, total] = await this.em.findAndCount(
-            User,
-            {},
-            { orderBy: { createdAt: "desc", id: "desc" }, limit, offset },
-        );
-        const items = users.map(
-            ({ id, email, displayName, createdAt }) => new ListUsersItem({ id, email, displayName, createdAt }),
-        );
+    public async execute({ queryParams: {
+        limit,
+        offset,
+        withDeleted } }: ListUsersQuery): Promise<Paginated<UsersItem>> {
+
+        const [users, total] = await this.userRepository.findAndCount({
+
+        }, {
+            orderBy: { createdAt: "DESC" },
+            offset,
+            limit,
+        });
+
+        const items = users.map(({ id, email, displayName, createdAt }) =>
+            new UsersItem({ id, email, displayName, createdAt }));
+
         return new Paginated(total, items);
     }
 }

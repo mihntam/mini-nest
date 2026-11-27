@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class ListUsersItem {
+export class UsersItem {
     @ApiProperty({ format: "uuid" })
     readonly id!: string;
 
@@ -13,7 +13,7 @@ export class ListUsersItem {
     @ApiProperty({ type: Date })
     readonly createdAt!: Date;
 
-    constructor(props: ListUsersItem) {
+    constructor(props: UsersItem) {
         Object.assign(this, props);
     }
 }
