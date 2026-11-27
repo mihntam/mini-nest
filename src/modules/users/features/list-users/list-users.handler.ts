@@ -21,6 +21,7 @@ export class ListUsersHandler implements IQueryHandler<ListUsersQuery> {
         const [users, total] = await this.userRepository.findAndCount({
 
         }, {
+            filters: { softDelete: withDeleted },
             orderBy: { createdAt: "DESC" },
             offset,
             limit,
