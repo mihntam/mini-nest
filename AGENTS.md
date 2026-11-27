@@ -40,6 +40,7 @@ src/
 - **Imports**: across modules, `#modules/<module>/...` with no extension; within a module, relative with `.js`. ESM throughout (`module: nodenext`).
 - **Slices** inject `EntityManager` and call `flush()` once. Validate with Zod via `@Body({ schema })` / `@Query({ schema })` (global `StandardSchemaValidationPipe`). Name the Zod value `<useCase><Kind>Schema` and its `z.output` type `<UseCase><Kind>` (e.g. `provisionUserRequestSchema` / `ProvisionUserRequest`, `listUsersQuerySchema` / `ListUsersQuery`).
 - **`interface` vs `type`**: `interface` only for DI contracts or shapes a class `implements`. DTOs, response shapes and other data shapes use `type` (e.g. `export type ListUsersResponse = { ... }`).
+- **Design**: follow OOP and SOLID: one responsibility per class, depend on abstractions at module seams, small focused interfaces, extend through new classes rather than editing stable ones.
 - **No comments**: write no comments in source or test code that explain what code does or why. Make the code readable through names, small functions and types instead. Config files (`.oxlintrc.json`, `vitest.config*.ts`, `mikro-orm.config.ts`) may keep explanatory comments.
 - **Constraint names**, written by hand in each schema: `uq_` / `idx_` / `fk_` / `ck_` + `<table>_<cols>` (e.g. `uq_users_email`). PKs keep the default `<table>_pkey`.
 - **Migrations**: manual, per module, never at boot. Change a schema, run `migration:create`, commit the migration and `.snapshot-<module>.json`, then `migration:up`. The CLI loads the TS config through `tsx`.
