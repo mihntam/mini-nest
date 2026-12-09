@@ -7,5 +7,5 @@
     "editor.defaultFormatter": "vscode.typescript-language-features",
     "editor.formatOnSave": true
   },
-  "typescript.format.semicolons": "insert"
+  "js/ts.format.semicolons": "insert"
 }
