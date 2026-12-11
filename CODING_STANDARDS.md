@@ -4,6 +4,7 @@ Read during review, not during implementation. Judgement calls only; lint, `tsc`
 
 ## Tests
 
+- A behaviour spec asserts what a caller observes (status, body, what a later request returns), never handler internals, ORM calls or SQL. The migration specs are the exception.
 - A spec gets the app and agent by importing `{ app, request }` from `test/test.setup.ts`, the only place that boots the app and builds the agent. Doing either inside a spec is a defect, except in the migrations-on-boot spec, which tests app infrastructure and boots several apps on databases of its own.
 - A spec takes each repository it needs with `app.get(getRepositoryToken(X))` in its own `beforeAll`. A shared helper that wraps this lookup is a defect, and the reviewer does not report Duplicated Code for these lookups. In test code, repetition is cheaper than a helper used fewer than three times.
 - `process.env` is assigned in `test/global.setup.ts` only. The migrations-on-boot spec may read `DATABASE_URL` to derive scratch database URLs and set `DATABASE_URL` and `MIGRATIONS_RUN` because each boot needs its own.

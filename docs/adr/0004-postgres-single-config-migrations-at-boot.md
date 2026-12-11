@@ -2,7 +2,7 @@
 
 Status: supersedes [ADR 0002](0002-per-module-migrations.md).
 
-The app runs on PostgreSQL through `@mikro-orm/postgresql`, with `DATABASE_URL` as the only connection setting. `docker-compose.yml` starts a local `postgres:19-alpine`.
+The app runs on PostgreSQL through `@mikro-orm/postgresql`, with `DATABASE_URL` as the only connection setting. `docker-compose.yml` starts a local `postgres:19-alpine`. `test/global.setup.ts` names the same image; nothing checks that the two agree, so change them together.
 
 There is one MikroORM config (`src/mikro-orm.config.ts`), one `migrations` history table and no snapshot (`snapshot: false`). The module boundary is no longer config: migrations still live in `src/modules/<module>/persistence/migrations/`, and the CLI takes the target folder as `--path`. One glob (`*/persistence/migrations/!(*.d).{js,ts}`) finds the files of every module in `src` (TS) and in `dist` (JS), and MikroORM orders them by the timestamp in the file name, so history is a single sequence.
 

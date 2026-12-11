@@ -6,6 +6,7 @@ We picked this over layered Clean Architecture per module (`application/`, `infr
 
 ## Consequences
 
+- The Result pattern, an `AppError` hierarchy and a ProblemDetails (RFC 9457) filter are deferred. Until then, expected failures throw Nest's built-in HTTP exceptions.
 - An abstract-class port is added only where it earns its keep: cross-module APIs, external systems, or an aggregate whose persistence is complex. (Amended by ADR 0003: a port is an `interface` plus a `Symbol` token, not an abstract class.)
 - A slice that injects `EntityRepository<T>` needs `T` registered with `MikroOrmModule.forFeature` in its module. Writes still flush through `EntityManager`, because a repository has no `flush`.
 - An oxlint `overrides` entry replaces the base rule's options instead of merging with them, so every override repeats the cross-module pattern.
