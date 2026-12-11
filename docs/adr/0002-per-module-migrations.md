@@ -1,5 +1,7 @@
 # Per-module migrations through MikroORM CLI contexts
 
+Status: superseded by [ADR 0004](0004-postgres-single-config-migrations-at-boot.md).
+
 Each module owns its migrations in `src/modules/<context>/persistence/migrations/`. The root `mikro-orm.config.ts` exports one MikroORM config per module. Each config has its own `contextName`, only that module's entities (plus the shared base schema), its own migrations `path` and its own migrations `tableName` (`mikro_orm_migrations_<context>`). Migrations are created and applied by hand, one module at a time: `mikro-orm migration:create --context <context>` and `migration:up --context <context>`. The app never changes the schema at boot.
 
 MikroORM's default is a single migrations folder and table, diffed against every entity at once. That would let one migration mix changes from several modules and blur which module owns which tables. A context per module keeps each diff scoped to one module. A separate history table per module removes any ordering or name collision between modules. This works because modules share no tables and no foreign keys.

@@ -1,5 +1,5 @@
 import { UniqueConstraintViolationException } from "@mikro-orm/core";
-import { EntityManager } from "@mikro-orm/pglite";
+import { EntityManager } from "@mikro-orm/postgresql";
 import { ConflictException } from "@nestjs/common";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 

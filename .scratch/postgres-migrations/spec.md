@@ -83,7 +83,7 @@ This supersedes ADR 0002 (per-module migrations). Domain words follow `GLOSSARY.
 ## Settled Decisions
 
 - `MIGRATIONS_RUN` defaults to `true` in every environment, production included.
-- Postgres image: `postgres:17-alpine`, one constant shared by `docker-compose.yml` and the Testcontainers setup.
+- Postgres image: `postgres:19-alpine`, one constant shared by `docker-compose.yml` and the Testcontainers setup.
 - New dependencies: `@mikro-orm/postgresql`, `pg`, and as dev dependencies `testcontainers` and `@testcontainers/postgresql`. `@mikro-orm/pglite` is removed.
 - `pg_advisory_lock` wraps `migrator.up()` at boot.
 - `users_initial` stays as written. `.snapshot-users.json` and `.data/pglite` are deleted. No data moves.

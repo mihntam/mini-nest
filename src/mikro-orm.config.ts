@@ -1,51 +1,30 @@
-import { mkdirSync } from "node:fs";
 import { Migrator } from "@mikro-orm/migrations";
-import { defineConfig, type Options } from "@mikro-orm/pglite";
-import { usersEntities } from "./modules/users/persistence/index.js";
-import { BaseEntitySchema } from "./shared/persistence/base.schema.js";
+import { defineConfig, type Options } from "@mikro-orm/postgresql";
 
-/** PGlite data directory. `PGLITE_DATA_DIR=memory://` gives a throwaway in-memory database. */
-function dataDir(): string {
-    const dir = process.env["PGLITE_DATA_DIR"] ?? ".data/pglite";
-    if (!dir.startsWith("memory:")) {
-        // PGlite does not create missing parent folders.
-        mkdirSync(dir, { recursive: true });
+function databaseUrl(): string {
+    const url = process.env["DATABASE_URL"];
+    if (!url) {
+        throw new Error("DATABASE_URL is not set");
     }
-    return dir;
+    return url;
 }
 
-/** One config per module (ADR 0002): its own entities, migrations folder and history table. */
-function moduleConfig(name: string, entities: NonNullable<Options["entities"]>): Options {
+export function ormConfig(): Options {
     return defineConfig({
-        contextName: name,
-        dbName: dataDir(),
-        entities: [BaseEntitySchema, ...entities],
+        clientUrl: databaseUrl(),
         extensions: [Migrator],
         migrations: {
-            path: `dist/modules/${name}/persistence/migrations`,
-            pathTs: `src/modules/${name}/persistence/migrations`,
-            tableName: `mikro_orm_migrations_${name}`,
-            snapshotName: `.snapshot-${name}`,
-            // The default `js` emit writes CommonJS, which breaks in this ESM package.
+            tableName: "migrations",
+            path: "dist/modules",
+            pathTs: "src/modules",
+            glob: "*/persistence/migrations/!(*.d).{js,ts}",
+            snapshot: false,
             emit: "ts",
         },
     });
 }
 
-export const usersOrmConfig = moduleConfig("users", usersEntities);
-
-/** Module configs, in the order their migrations are applied. */
-export const moduleOrmConfigs = [usersOrmConfig];
-
-/** The app's config: every module's entities, read from the environment at boot. No migrations. */
-export function appOrmConfig(): Options {
-    // Each module config repeats `BaseEntitySchema`; the Set keeps one copy.
-    const entities = new Set(moduleOrmConfigs.flatMap((config) => config.entities ?? []));
-    return defineConfig({
-        dbName: dataDir(),
-        entities: [...entities],
-    });
+// The CLI has no Nest container to supply entities, so it discovers them by glob.
+export default function cliOrmConfig(): Options {
+    return { ...ormConfig(), entities: ["src/modules/**/persistence/*.schema.ts"] };
 }
-
-// The CLI picks one entry with `--context <module>`.
-export default moduleOrmConfigs;

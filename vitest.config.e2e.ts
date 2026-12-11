@@ -9,8 +9,8 @@ export default defineConfig({
         globals: true,
         root: "./",
         include: ["test/**/*.e2e-spec.ts"],
+        globalSetup: ["./test/global.setup.ts"],
+        fileParallelism: false,
         passWithNoTests: true,
-        // Every e2e file gets a throwaway in-memory PGlite database.
-        env: { PGLITE_DATA_DIR: "memory://" },
     },
 });

@@ -1,7 +1,6 @@
 {
   "cSpell.words": [
-    "Mikro",
-    "Pglite"
+    "Mikro"
   ],
   "[typescript]": {
     "editor.defaultFormatter": "vscode.typescript-language-features",

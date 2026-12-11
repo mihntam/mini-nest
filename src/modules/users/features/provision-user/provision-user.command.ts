@@ -4,8 +4,8 @@ import { z } from "zod";
 import type { ProvisionUserResponse } from "./provision-user.response.js";
 
 export const provisionUserPayloadSchema = z.strictObject({
-    email: z.email(),
-    displayName: z.string().trim().min(1),
+    email: z.email().max(255),
+    displayName: z.string().trim().min(1).max(255),
 });
 
 export type ProvisionUserPayload = z.output<typeof provisionUserPayloadSchema>;
